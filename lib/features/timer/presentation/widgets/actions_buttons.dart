@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter/services.dart';
 import 'package:timer/features/timer/application/timer_bloc.dart';
 
 class ActionsButtons extends StatelessWidget {
@@ -14,19 +15,24 @@ class ActionsButtons extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
             ...switch (state) {
-              TimerInitial() || TimerRunPause() => [
+              TimerInitial() => [
+                FloatingActionButton(
+                  child: const Icon(Icons.play_arrow),
+                  onPressed: () => _showDurationDialog(context),
+                ),
+              ],
+              TimerRunPause() => [
                 FloatingActionButton(
                   child: const Icon(Icons.play_arrow),
                   onPressed: () => context.read<TimerBloc>().add(
                     TimerStarted(duration: state.duration),
                   ),
                 ),
-                if (state is TimerRunPause)
-                  FloatingActionButton(
-                    child: const Icon(Icons.replay),
-                    onPressed: () =>
-                        context.read<TimerBloc>().add(const TimerReset()),
-                  ),
+                FloatingActionButton(
+                  child: const Icon(Icons.replay),
+                  onPressed: () =>
+                      context.read<TimerBloc>().add(const TimerReset()),
+                ),
               ],
               TimerTicking() => [
                 FloatingActionButton(
@@ -47,5 +53,52 @@ class ActionsButtons extends StatelessWidget {
         );
       },
     );
+  }
+
+  Future<void> _showDurationDialog(BuildContext context) async {
+    final textController = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+
+    final duration = await showDialog<int>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Establecer Duración'),
+        content: Form(
+          key: formKey,
+          child: TextFormField(
+            controller: textController,
+            decoration: const InputDecoration(
+              labelText: 'Segundos',
+              border: OutlineInputBorder(),
+            ),
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            validator: (value) {
+              if (value == null || value.isEmpty) {
+                return 'Por favor, ingrese un número';
+              }
+              if (int.tryParse(value) == null || int.parse(value) <= 0) {
+                return 'Ingrese un número válido mayor a 0';
+              }
+              return null;
+            },
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              if (formKey.currentState!.validate()) {
+                Navigator.of(dialogContext).pop(int.parse(textController.text));
+              }
+            },
+            child: const Text('INICIAR'),
+          ),
+        ],
+      ),
+    );
+
+    if (duration != null && context.mounted) {
+      context.read<TimerBloc>().add(TimerStarted(duration: duration));
+    }
   }
 }
