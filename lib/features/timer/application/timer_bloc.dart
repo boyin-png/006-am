@@ -13,7 +13,7 @@ class TimerBloc extends Bloc<TimerEvent, TimerState> {
       super(const TimerInitial(_duration)) {
     on<TimerStarted>(_onStarted);
     on<TimerTicked>(_onTicked);
-    on<TimerPaused>(_onPaused);
+    on<TimerPause>(_onPaused);
     on<TimerReset>(_onReset);
   }
 
@@ -42,10 +42,10 @@ class TimerBloc extends Bloc<TimerEvent, TimerState> {
     );
   }
 
-  void _onPaused(TimerPaused event, Emitter<TimerState> emit) {
+  void _onPaused(TimerPause event, Emitter<TimerState> emit) {
     if (state is TimerTicking) {
       _tickerSubscription?.pause();
-      emit(TimerPaused(state.duration));
+      emit(TimerRunPause(state.duration));
     }
   }
 

@@ -14,14 +14,14 @@ class ActionsButtons extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
             ...switch (state) {
-              TimerInitial() || TimerPaused() => [
+              TimerInitial() || TimerRunPause() => [
                 FloatingActionButton(
                   child: const Icon(Icons.play_arrow),
                   onPressed: () => context.read<TimerBloc>().add(
                     TimerStarted(duration: state.duration),
                   ),
                 ),
-                if (state is TimerPaused)
+                if (state is TimerRunPause)
                   FloatingActionButton(
                     child: const Icon(Icons.replay),
                     onPressed: () =>
@@ -32,7 +32,7 @@ class ActionsButtons extends StatelessWidget {
                 FloatingActionButton(
                   child: const Icon(Icons.pause),
                   onPressed: () =>
-                      context.read<TimerBloc>().add(const TimerPaused()),
+                      context.read<TimerBloc>().add(const TimerPause()),
                 ),
               ],
               TimerFinished() => [
