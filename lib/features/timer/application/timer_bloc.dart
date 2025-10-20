@@ -7,8 +7,6 @@ import 'package:javerage_timer/features/timer/domain/repositories/timer_reposito
 part 'timer_event.dart';
 part 'timer_state.dart';
 
-/// The TimerBloc class in Dart is responsible for managing timer events and states, utilizing a
-/// TimerRepository for functionality like starting, ticking, pausing, and resetting timers.
 class TimerBloc extends Bloc<TimerEvent, TimerState> {
   TimerBloc({required TimerRepository timerRepository})
     : _timerRepository = timerRepository,
@@ -16,6 +14,7 @@ class TimerBloc extends Bloc<TimerEvent, TimerState> {
     on<TimerStarted>(_onStarted);
     on<TimerTicked>(_onTicked);
     on<TimerPaused>(_onPaused);
+    on<TimerResumed>(_onResumed);
     on<TimerReset>(_onReset);
   }
 
@@ -32,9 +31,9 @@ class TimerBloc extends Bloc<TimerEvent, TimerState> {
 
   void _onStarted(TimerStarted event, Emitter<TimerState> emit) {
     emit(TimerTicking(event.duration));
-    _tickerSubscription?.cancel();
+    _tickerSubscription?.cancel(); // Cancel any existing subscription
     _tickerSubscription = _timerRepository.ticker().listen(
-      (ticks) => add(TimerTicked(duration: event.duration - ticks)),
+      (ticks) => add(TimerTicked(duration: event.duration - ticks - 1)),
     );
   }
 
@@ -47,7 +46,14 @@ class TimerBloc extends Bloc<TimerEvent, TimerState> {
   void _onPaused(TimerPaused event, Emitter<TimerState> emit) {
     if (state is TimerTicking) {
       _tickerSubscription?.pause();
-      emit(TimerInitial(state.duration));
+      emit(TimerPaused(state.duration));
+    }
+  }
+
+  void _onResumed(TimerResumed event, Emitter<TimerState> emit) {
+    if (state is TimerPaused) {
+      _tickerSubscription?.resume();
+      emit(TimerTicking(state.duration));
     }
   }
 

@@ -33,6 +33,11 @@ class TimerPaused extends TimerEvent {
   const TimerPaused();
 }
 
+/// The `TimerResumed` class is a Dart class that represents an event where a timer is resumed.
+class TimerResumed extends TimerEvent {
+  const TimerResumed();
+}
+
 /// The `TimerReset` class is a subclass of `TimerEvent` in Dart that represents an event to reset the
 /// timer.
 class TimerReset extends TimerEvent {
