@@ -1,9 +1,5 @@
 part of 'timer_bloc.dart';
 
-/// The `sealed class TimerState extends Equatable` in Dart is defining a base class `TimerState` that
-/// is marked as `sealed`. In Dart, a sealed class restricts its subclasses to be defined in the same
-/// file. This helps in ensuring that all possible subclasses of `TimerState` are known and handled
-/// within the same file.
 sealed class TimerState extends Equatable {
   const TimerState(this.duration);
   final int duration;
@@ -31,11 +27,11 @@ class TimerTicking extends TimerState {
 
 /// The `TimerPaused` class represents the state of a timer that is currently paused with a specific
 /// duration.
-class TimerPaused extends TimerState {
-  const TimerPaused(super.duration);
+class TimerRunPause extends TimerState {
+  const TimerRunPause(super.duration);
 
   @override
-  String toString() => 'TimerPaused { duration: $duration }';
+  String toString() => 'TimerRunPause { duration: $duration }';
 }
 
 /// The `TimerFinished` class represents a state where the timer has finished.

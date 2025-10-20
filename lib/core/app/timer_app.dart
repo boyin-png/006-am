@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:timer/core/theme/app_theme.dart';
 import 'package:timer/features/timer/presentation/screens/timer_screen.dart';
 
 class TimerApp extends StatelessWidget {
@@ -6,8 +7,9 @@ class TimerApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: TimerScreen(),
+    return MaterialApp(
+      theme: AppTheme().getTheme(),
+      home: const TimerScreen(),
     );
   }
 }

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:javerage_timer/features/timer/presentation/widgets/custom_waves.dart';
+import 'package:timer/features/timer/presentation/widgets/custom_waves.dart';
 
 /// The `Background` class is a StatelessWidget that returns a `CustomWaves` widget in its build method.
 class Background extends StatelessWidget {

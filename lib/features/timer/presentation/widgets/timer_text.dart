@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:javerage_timer/features/timer/application/timer_bloc.dart';
+import 'package:timer/features/timer/application/timer_bloc.dart';
 
 /// The TimerText class is a StatelessWidget in Dart that displays a timer in minutes and seconds
 /// format.

@@ -1,22 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:timer/features/timer/application/timer_bloc.dart';
+import 'package:timer/features/timer/domain/repositories/timer_repository.dart';
+import 'package:timer/features/timer/presentation/widgets/timer_view.dart';
 
-class TimerScreen extends StatefulWidget {
+class TimerScreen extends StatelessWidget {
   const TimerScreen({super.key});
 
   @override
-  State<TimerScreen> createState() => _TimerScreenState();
-}
-
-class _TimerScreenState extends State<TimerScreen> {
-  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Timer'),
+    return BlocProvider(
+      create: (context) => TimerBloc(
+        timerRepository: context.read<TimerRepository>(),
       ),
-      body: const Center(
-        child: Text('Timer Screen'),
-      ),
+      child: const TimerView(),
     );
   }
 }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:javerage_timer/features/timer/presentation/widgets/actions_buttons.dart';
-import 'package:javerage_timer/features/timer/presentation/widgets/background.dart';
-import 'package:javerage_timer/features/timer/presentation/widgets/timer_text.dart';
+import 'package:timer/features/timer/presentation/widgets/actions_buttons.dart';
+import 'package:timer/features/timer/presentation/widgets/background.dart';
+import 'package:timer/features/timer/presentation/widgets/timer_text.dart';
 
 /// The TimerView class in Dart defines a widget for displaying a timer with associated actions in a
 /// responsive layout.

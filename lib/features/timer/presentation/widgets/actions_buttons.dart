@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:javerage_timer/features/timer/application/timer_bloc.dart';
+import 'package:timer/features/timer/application/timer_bloc.dart';
 
-/// The `ActionsButtons` class in Dart is a stateless widget that displays different action buttons
-/// based on the state of a `TimerBloc` in a Flutter application.
 class ActionsButtons extends StatelessWidget {
   const ActionsButtons({super.key});
 
@@ -16,37 +14,25 @@ class ActionsButtons extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
             ...switch (state) {
-              TimerInitial() => [
+              TimerInitial() || TimerPaused() => [
                 FloatingActionButton(
                   child: const Icon(Icons.play_arrow),
                   onPressed: () => context.read<TimerBloc>().add(
                     TimerStarted(duration: state.duration),
                   ),
                 ),
+                if (state is TimerPaused)
+                  FloatingActionButton(
+                    child: const Icon(Icons.replay),
+                    onPressed: () =>
+                        context.read<TimerBloc>().add(const TimerReset()),
+                  ),
               ],
               TimerTicking() => [
                 FloatingActionButton(
                   child: const Icon(Icons.pause),
                   onPressed: () =>
                       context.read<TimerBloc>().add(const TimerPaused()),
-                ),
-                FloatingActionButton(
-                  child: const Icon(Icons.replay),
-                  onPressed: () =>
-                      context.read<TimerBloc>().add(const TimerReset()),
-                ),
-              ],
-              TimerPaused() => [
-                FloatingActionButton(
-                  child: const Icon(Icons.play_arrow),
-                  onPressed: () => context.read<TimerBloc>().add(
-                    TimerStarted(duration: state.duration),
-                  ),
-                ),
-                FloatingActionButton(
-                  child: const Icon(Icons.replay),
-                  onPressed: () =>
-                      context.read<TimerBloc>().add(const TimerReset()),
                 ),
               ],
               TimerFinished() => [
