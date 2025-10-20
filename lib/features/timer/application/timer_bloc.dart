@@ -14,10 +14,11 @@ class TimerBloc extends Bloc<TimerEvent, TimerState> {
     required AudioPlayer audioPlayer,
   }) : _timerRepository = timerRepository,
        _audioPlayer = audioPlayer,
-       super(const TimerInitial(_duration, initialDuration: _duration)) {
+       super(TimerInitial(_duration, initialDuration: _duration)) {
     on<TimerStarted>(_onStarted);
     on<TimerTicked>(_onTicked);
     on<TimerPause>(_onPaused);
+    on<TimerLapRecorded>(_onLapRecorded);
     on<TimerReset>(_onReset);
   }
 
@@ -38,10 +39,10 @@ class TimerBloc extends Bloc<TimerEvent, TimerState> {
     if (state is TimerRunPause) {
       // Al reanudar, simplemente continuamos la suscripción. El estado ya está en pausa.
       _tickerSubscription?.resume();
+      emit(TimerTicking(state.duration, state.initialDuration, state.laps));
     } else {
-      // Si se inicia desde el estado inicial, usamos la duración del evento.
-      // Si no, usamos la duración por defecto.
-      final duration = event.duration ?? _duration;
+      // Se inicia desde el estado inicial: usamos la duración provista en el evento.
+      final duration = event.duration;
       emit(TimerTicking(duration, duration, const []));
       _tickerSubscription?.cancel();
       _tickerSubscription = _timerRepository
@@ -71,5 +72,28 @@ class TimerBloc extends Bloc<TimerEvent, TimerState> {
     _tickerSubscription?.cancel();
     // Al resetear, volvemos al estado inicial con la duración por defecto y la lista de vueltas vacía.
     emit(const TimerInitial(_duration, initialDuration: _duration));
+  }
+
+  void _onLapRecorded(TimerLapRecorded event, Emitter<TimerState> emit) {
+    // Solo registramos laps si el timer está activo o en pausa.
+    if (state is TimerTicking || state is TimerRunPause) {
+      // Usamos la duración inicial menos la restante como tiempo transcurrido.
+      final current = state;
+      final elapsed = current.initialDuration - current.duration;
+
+      // Si el evento lleva un lapTime, podríamos usarlo; tu evento actual no lo tiene,
+      // así que usamos elapsed como lap absoluto desde el inicio.
+      final lapTime = elapsed;
+
+      // Construimos una nueva lista inmutable de laps que contiene los previos + el nuevo.
+      final newLaps = List<int>.from(current.laps)..add(lapTime);
+
+      // Emitimos el mismo subtipo de estado con la lista de laps actualizada.
+      if (current is TimerTicking) {
+        emit(TimerTicking(current.duration, current.initialDuration, newLaps));
+      } else if (current is TimerRunPause) {
+        emit(TimerRunPause(current.duration, current.initialDuration, newLaps));
+      }
+    }
   }
 }

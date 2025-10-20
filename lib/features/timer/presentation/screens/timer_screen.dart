@@ -7,5 +7,10 @@ class TimerScreen extends StatelessWidget {
   const TimerScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => const TimerView();
+  Widget build(BuildContext context) {
+    return BlocProvider.value(
+      value: context.read<TimerBloc>(),
+      child: const TimerView(),
+    );
+  }
 }
