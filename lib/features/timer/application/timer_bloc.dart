@@ -38,7 +38,8 @@ class TimerBloc extends Bloc<TimerEvent, TimerState> {
     final initialDuration = state is TimerRunPause
         ? state.initialDuration
         : event.duration;
-    final laps = state.laps;
+    // Al iniciar desde el estado inicial, las vueltas se reinician. Si se reanuda, se conservan.
+    final laps = state is TimerInitial ? <int>[] : state.laps;
     emit(TimerTicking(event.duration, initialDuration, laps));
     _tickerSubscription?.cancel(); // Cancel any existing subscription
     _tickerSubscription = _timerRepository

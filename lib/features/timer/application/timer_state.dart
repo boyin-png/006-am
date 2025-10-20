@@ -12,11 +12,8 @@ sealed class TimerState extends Equatable {
 
 /// The `TimerInitial` class represents the initial state of a timer with a specified duration in Dart.
 class TimerInitial extends TimerState {
-  const TimerInitial(
-    super.duration, {
-    int? initialDuration,
-    super.laps = const [],
-  }) : super(duration, initialDuration ?? duration);
+  const TimerInitial(int duration, {int? initialDuration})
+    : super(duration, initialDuration ?? duration, const []);
 
   @override
   String toString() => 'TimerInitial { duration: $duration }';
@@ -44,5 +41,5 @@ class TimerRunPause extends TimerState {
 
 /// The `TimerFinished` class represents a state where the timer has finished.
 class TimerFinished extends TimerState {
-  const TimerFinished({required super.laps}) : super(0, 0);
+  const TimerFinished({required List<int> laps}) : super(0, 0, laps);
 }
