@@ -14,7 +14,6 @@ class TimerBloc extends Bloc<TimerEvent, TimerState> {
     on<TimerStarted>(_onStarted);
     on<TimerTicked>(_onTicked);
     on<TimerPaused>(_onPaused);
-    on<TimerResumed>(_onResumed);
     on<TimerReset>(_onReset);
   }
 
@@ -32,9 +31,9 @@ class TimerBloc extends Bloc<TimerEvent, TimerState> {
   void _onStarted(TimerStarted event, Emitter<TimerState> emit) {
     emit(TimerTicking(event.duration));
     _tickerSubscription?.cancel(); // Cancel any existing subscription
-    _tickerSubscription = _timerRepository.ticker().listen(
-      (ticks) => add(TimerTicked(duration: event.duration - ticks - 1)),
-    );
+    _tickerSubscription = _timerRepository
+        .ticker(ticks: event.duration)
+        .listen((duration) => add(TimerTicked(duration: duration)));
   }
 
   void _onTicked(TimerTicked event, Emitter<TimerState> emit) {
@@ -47,13 +46,6 @@ class TimerBloc extends Bloc<TimerEvent, TimerState> {
     if (state is TimerTicking) {
       _tickerSubscription?.pause();
       emit(TimerPaused(state.duration));
-    }
-  }
-
-  void _onResumed(TimerResumed event, Emitter<TimerState> emit) {
-    if (state is TimerPaused) {
-      _tickerSubscription?.resume();
-      emit(TimerTicking(state.duration));
     }
   }
 
