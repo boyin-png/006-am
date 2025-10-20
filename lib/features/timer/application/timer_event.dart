@@ -33,6 +33,11 @@ class TimerPause extends TimerEvent {
   const TimerPause();
 }
 
+/// Event to record a lap time during the countdown.
+class TimerLapRecorded extends TimerEvent {
+  const TimerLapRecorded();
+}
+
 /// The `TimerReset` class is a subclass of `TimerEvent` in Dart that represents an event to reset the
 /// timer.
 class TimerReset extends TimerEvent {
