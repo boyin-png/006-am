@@ -11,7 +11,11 @@ class LapsList extends StatelessWidget {
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      height: 160,
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).orientation == Orientation.portrait
+            ? 160
+            : double.infinity,
+      ),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,

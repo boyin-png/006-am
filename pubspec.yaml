@@ -60,7 +60,14 @@ dev_dependencies:
 # The following section is specific to Flutter packages.
 flutter:
 
+  # The following line ensures that the Material Icons font is
+  # included with your application, so that you can use the icons in
+  # the material Icons class.
   uses-material-design: true
+
+  # Assets
+  assets:
+    - assets/sounds/random-mp3.mp3
 
 icons_launcher:
   image_path: "assets/relog.png"
@@ -69,10 +76,6 @@ icons_launcher:
       enable: true
     ios:
       enable: true
-
-  # To add assets to your application, add an assets section, like this:
-  assets:
-    - assets/sounds/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

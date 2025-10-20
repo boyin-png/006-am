@@ -13,215 +13,227 @@ class _DurationPickerDialogState extends State<DurationPickerDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    final maxHeight = MediaQuery.of(context).size.height * 0.85;
+
+    return Dialog(
       backgroundColor: Theme.of(context).colorScheme.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-      title: Text(
-        'Establecer Duración',
-        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-          fontWeight: FontWeight.w600,
-          color: Theme.of(context).colorScheme.onSurface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: maxHeight,
+          maxWidth: MediaQuery.of(context).size.width * 0.95,
         ),
-      ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Tiempo seleccionado en formato innovador
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  Theme.of(context).colorScheme.primaryContainer,
-                  Theme.of(context).colorScheme.secondaryContainer,
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: Theme.of(context).shadowColor.withOpacity(0.1),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                _TimeUnit(
-                  value: _minutes,
-                  label: 'min',
-                  textStyle: Theme.of(context).textTheme.displayMedium
-                      ?.copyWith(
-                        fontWeight: FontWeight.w300,
-                        color: Theme.of(context).colorScheme.onPrimaryContainer,
-                      ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Text(
-                    ':',
-                    style: Theme.of(context).textTheme.displayMedium?.copyWith(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.onPrimaryContainer.withOpacity(0.5),
-                    ),
+                Text(
+                  'Establecer Duración',
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
-                _TimeUnit(
-                  value: _seconds,
-                  label: 'seg',
-                  textStyle: Theme.of(context).textTheme.displayMedium
-                      ?.copyWith(
-                        fontWeight: FontWeight.w300,
-                        color: Theme.of(context).colorScheme.onPrimaryContainer,
-                      ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 32),
+                const SizedBox(height: 12),
 
-          // Presets rápidos con nuevo diseño
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                _PresetButton(
-                  label: '1 minuto',
-                  onTap: () => _setDuration(minutes: 1),
-                ),
-                _PresetButton(
-                  label: '3 minutos',
-                  onTap: () => _setDuration(minutes: 3),
-                ),
-                _PresetButton(
-                  label: '5 minutos',
-                  onTap: () => _setDuration(minutes: 5),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-
-          // Slider para minutos con nuevo estilo
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(
-                    Icons.timer_outlined,
-                    size: 18,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                // Display selected time
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 16,
+                    horizontal: 24,
                   ),
-                  const SizedBox(width: 8),
-                  Text(
-                    'MINUTOS',
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      letterSpacing: 1.5,
-                      fontWeight: FontWeight.w600,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Theme.of(context).colorScheme.primaryContainer,
+                        Theme.of(context).colorScheme.secondaryContainer,
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
                     ),
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Theme.of(context).shadowColor.withOpacity(0.08),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              SliderTheme(
-                data: SliderTheme.of(context).copyWith(
-                  activeTrackColor: Theme.of(context).colorScheme.primary,
-                  inactiveTrackColor: Theme.of(
-                    context,
-                  ).colorScheme.primaryContainer,
-                  thumbColor: Theme.of(context).colorScheme.primary,
-                  overlayColor: Theme.of(
-                    context,
-                  ).colorScheme.primary.withOpacity(0.12),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _TimeUnit(
+                        value: _minutes,
+                        label: 'min',
+                        textStyle: Theme.of(context).textTheme.displayMedium
+                            ?.copyWith(
+                              fontWeight: FontWeight.w300,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onPrimaryContainer,
+                            ),
+                      ),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 8),
+                        child: Text(':', style: TextStyle(fontSize: 28)),
+                      ),
+                      _TimeUnit(
+                        value: _seconds,
+                        label: 'seg',
+                        textStyle: Theme.of(context).textTheme.displayMedium
+                            ?.copyWith(
+                              fontWeight: FontWeight.w300,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onPrimaryContainer,
+                            ),
+                      ),
+                    ],
+                  ),
                 ),
-                child: Slider(
+
+                const SizedBox(height: 20),
+
+                // Presets
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      _PresetButton(
+                        label: '1 minuto',
+                        onTap: () => _setDuration(minutes: 1),
+                      ),
+                      _PresetButton(
+                        label: '3 minutos',
+                        onTap: () => _setDuration(minutes: 3),
+                      ),
+                      _PresetButton(
+                        label: '5 minutos',
+                        onTap: () => _setDuration(minutes: 5),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                // Minutes slider
+                _buildLabeledSlider(
+                  context: context,
+                  label: 'MINUTOS',
+                  icon: Icons.timer_outlined,
                   value: _minutes.toDouble(),
-                  min: 0,
                   max: 60,
                   divisions: 60,
-                  label: '${_minutes}m',
-                  onChanged: (value) => setState(() {
-                    _minutes = value.toInt();
-                  }),
+                  onChanged: (v) => setState(() => _minutes = v.toInt()),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
 
-          // Slider para segundos con nuevo estilo
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(
-                    Icons.timer,
-                    size: 18,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    'SEGUNDOS',
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      letterSpacing: 1.5,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              SliderTheme(
-                data: SliderTheme.of(context).copyWith(
-                  activeTrackColor: Theme.of(context).colorScheme.secondary,
-                  inactiveTrackColor: Theme.of(
-                    context,
-                  ).colorScheme.secondaryContainer,
-                  thumbColor: Theme.of(context).colorScheme.secondary,
-                  overlayColor: Theme.of(
-                    context,
-                  ).colorScheme.secondary.withOpacity(0.12),
-                ),
-                child: Slider(
+                const SizedBox(height: 12),
+
+                // Seconds slider
+                _buildLabeledSlider(
+                  context: context,
+                  label: 'SEGUNDOS',
+                  icon: Icons.timer,
                   value: _seconds.toDouble(),
-                  min: 0,
                   max: 59,
                   divisions: 59,
-                  label: '${_seconds}s',
-                  onChanged: (value) => setState(() {
-                    _seconds = value.toInt();
-                  }),
+                  onChanged: (v) => setState(() => _seconds = v.toInt()),
                 ),
-              ),
-            ],
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(
-            'CANCELAR',
-            style: TextStyle(color: Theme.of(context).colorScheme.secondary),
+
+                const SizedBox(height: 16),
+
+                // Actions
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    TextButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: Text(
+                        'CANCELAR',
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.secondary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    FilledButton(
+                      onPressed: _getTotalSeconds() > 0
+                          ? () => Navigator.of(context).pop(_getTotalSeconds())
+                          : null,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Theme.of(context).colorScheme.primary,
+                        foregroundColor: Theme.of(
+                          context,
+                        ).colorScheme.onPrimary,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 12,
+                        ),
+                      ),
+                      child: const Text('INICIAR'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
-        FilledButton(
-          onPressed: _getTotalSeconds() > 0
-              ? () => Navigator.of(context).pop(_getTotalSeconds())
-              : null,
-          style: FilledButton.styleFrom(
-            backgroundColor: Theme.of(context).colorScheme.primary,
-            foregroundColor: Theme.of(context).colorScheme.onPrimary,
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+      ),
+    );
+  }
+
+  Widget _buildLabeledSlider({
+    required BuildContext context,
+    required String label,
+    required IconData icon,
+    required double value,
+    required double max,
+    required int divisions,
+    required ValueChanged<double> onChanged,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(
+              icon,
+              size: 18,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                letterSpacing: 1.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        SliderTheme(
+          data: SliderTheme.of(context).copyWith(
+            activeTrackColor: Theme.of(context).colorScheme.primary,
+            inactiveTrackColor: Theme.of(context).colorScheme.primaryContainer,
+            thumbColor: Theme.of(context).colorScheme.primary,
+            overlayColor: Theme.of(
+              context,
+            ).colorScheme.primary.withOpacity(0.12),
           ),
-          child: const Text('INICIAR'),
+          child: Slider(
+            value: value,
+            min: 0,
+            max: max,
+            divisions: divisions,
+            label: value.toInt().toString(),
+            onChanged: onChanged,
+          ),
         ),
       ],
     );

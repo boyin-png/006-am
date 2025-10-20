@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:timer/features/timer/domain/repositories/timer_repository.dart';
 
 part 'timer_event.dart';
@@ -51,12 +53,40 @@ class TimerBloc extends Bloc<TimerEvent, TimerState> {
     }
   }
 
-  void _onTicked(TimerTicked event, Emitter<TimerState> emit) {
+  Future<void> _onTicked(TimerTicked event, Emitter<TimerState> emit) async {
     if (event.duration > 0) {
       emit(TimerTicking(event.duration, state.initialDuration, state.laps));
     } else {
       // Cuando el tiempo llega a 0, reproducimos el sonido y emitimos el estado final.
-      _audioPlayer.play(AssetSource('sounds/alarm.mp3'));
+      try {
+        // Detener cualquier reproducción anterior.
+        await _audioPlayer.stop();
+
+        // Primero intentamos reproducir usando la ruta que aparece en el AssetManifest.
+        // Algunos entornos esperan 'assets/sounds/...' y otros 'sounds/...', así que
+        // intentamos AssetSource con la ruta completa y, si falla, cargamos bytes.
+        try {
+          await _audioPlayer.play(AssetSource('assets/sounds/random-mp3.mp3'));
+          debugPrint('Reproducción: AssetSource("assets/...") OK');
+        } catch (inner) {
+          debugPrint(
+            'AssetSource("assets/...") falló, intentando carga por bytes: $inner',
+          );
+          try {
+            final data = await rootBundle.load('assets/sounds/random-mp3.mp3');
+            final bytes = data.buffer.asUint8List();
+            await _audioPlayer.play(BytesSource(bytes));
+            debugPrint('Reproducción: BytesSource OK');
+          } catch (inner2) {
+            debugPrint('Reproducción por bytes falló: $inner2');
+            // último intento: ruta sin 'assets/' (algunos ejemplos lo usan así)
+            await _audioPlayer.play(AssetSource('sounds/random-mp3.mp3'));
+            debugPrint('Reproducción: AssetSource("sounds/...") intento final');
+          }
+        }
+      } catch (e) {
+        debugPrint('Error al reproducir el sonido: $e');
+      }
       emit(TimerFinished(laps: state.laps));
     }
   }

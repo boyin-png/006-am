@@ -5,12 +5,21 @@ import 'package:timer/features/timer/application/timer_bloc.dart';
 import 'package:timer/features/timer/data/repositories/ticker_repository_impl.dart';
 import 'package:timer/features/timer/presentation/screens/timer_screen.dart';
 
-void main() {
-  runApp(const MyApp());
+Future<void> main() async {
+  // Asegurarnos de que las dependencias de Flutter estén inicializadas
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Inicializar el AudioPlayer
+  final audioPlayer = AudioPlayer();
+  // Do not pre-set the source here; we'll play the asset on demand from the bloc.
+
+  runApp(MyApp(audioPlayer: audioPlayer));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, required this.audioPlayer});
+
+  final AudioPlayer audioPlayer;
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +35,7 @@ class MyApp extends StatelessWidget {
       home: BlocProvider(
         create: (context) => TimerBloc(
           timerRepository: const TickerRepositoryImpl(),
-          audioPlayer: AudioPlayer(),
+          audioPlayer: audioPlayer,
         ),
         child: const TimerScreen(),
       ),

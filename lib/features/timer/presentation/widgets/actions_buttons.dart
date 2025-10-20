@@ -19,14 +19,24 @@ class ActionsButtons extends StatelessWidget {
         switch (state) {
           TimerInitial() => FloatingActionButton(
             heroTag: 'primary',
-            backgroundColor: Colors.green.shade700,
+            backgroundColor: const Color.fromRGBO(
+              255,
+              182,
+              193,
+              1,
+            ), // Rosa pastel
             foregroundColor: Colors.white,
             child: const Icon(Icons.play_arrow),
             onPressed: () => _showDurationDialog(context),
           ),
           TimerRunPause() => FloatingActionButton(
             heroTag: 'primary',
-            backgroundColor: Colors.green.shade700,
+            backgroundColor: const Color.fromRGBO(
+              255,
+              182,
+              193,
+              1,
+            ), // Rosa pastel
             foregroundColor: Colors.white,
             child: const Icon(Icons.play_arrow),
             onPressed: () =>
@@ -34,7 +44,12 @@ class ActionsButtons extends StatelessWidget {
           ),
           TimerTicking() => FloatingActionButton(
             heroTag: 'primary',
-            backgroundColor: Colors.orange.shade700,
+            backgroundColor: const Color.fromRGBO(
+              173,
+              216,
+              230,
+              1,
+            ), // Azul pastel
             foregroundColor: Colors.white,
             child: const Icon(Icons.pause),
             onPressed: () => context.read<TimerBloc>().add(const TimerPause()),
@@ -47,7 +62,12 @@ class ActionsButtons extends StatelessWidget {
         if (state is TimerTicking || state is TimerRunPause)
           FloatingActionButton(
             heroTag: 'lap',
-            backgroundColor: Colors.teal.shade700,
+            backgroundColor: const Color.fromRGBO(
+              176,
+              224,
+              230,
+              1,
+            ), // Celeste pastel
             foregroundColor: Colors.white,
             child: const Icon(Icons.flag),
             onPressed: () =>
@@ -58,7 +78,12 @@ class ActionsButtons extends StatelessWidget {
         if (state is! TimerInitial)
           FloatingActionButton(
             heroTag: 'reset',
-            backgroundColor: Colors.grey.shade700,
+            backgroundColor: const Color.fromARGB(
+              255,
+              209,
+              209,
+              255,
+            ), // Lavanda pastel
             foregroundColor: Colors.white,
             child: const Icon(Icons.replay),
             onPressed: () => context.read<TimerBloc>().add(const TimerReset()),
