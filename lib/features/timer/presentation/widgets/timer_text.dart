@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:timer/features/timer/application/timer_bloc.dart';
 
-/// The TimerText class is a StatelessWidget in Dart that displays a timer in minutes and seconds
-/// format.
 class TimerText extends StatelessWidget {
   const TimerText({super.key});
 
@@ -17,7 +15,7 @@ class TimerText extends StatelessWidget {
     final secondsStr = (duration % 60).floor().toString().padLeft(2, '0');
     return Text(
       '$minutesStr:$secondsStr',
-      style: Theme.of(context).textTheme.headlineLarge,
+      style: Theme.of(context).textTheme.headlineMedium,
     );
   }
 }

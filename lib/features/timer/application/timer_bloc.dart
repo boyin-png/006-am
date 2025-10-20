@@ -1,27 +1,29 @@
 import 'dart:async';
 
+import 'package:audioplayers/audioplayers.dart';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:timer/features/timer/domain/repositories/timer_repository.dart';
-import 'package:audioplayers/audioplayers.dart';
 
 part 'timer_event.dart';
 part 'timer_state.dart';
 
 class TimerBloc extends Bloc<TimerEvent, TimerState> {
-  TimerBloc({required TimerRepository timerRepository})
-    : _timerRepository = timerRepository,
-      super(const TimerInitial(_duration, initialDuration: _duration)) {
+  TimerBloc({
+    required TimerRepository timerRepository,
+    required AudioPlayer audioPlayer,
+  }) : _timerRepository = timerRepository,
+       _audioPlayer = audioPlayer,
+       super(const TimerInitial(_duration, initialDuration: _duration)) {
     on<TimerStarted>(_onStarted);
     on<TimerTicked>(_onTicked);
     on<TimerPause>(_onPaused);
-    on<TimerLapRecorded>(_onLapRecorded);
     on<TimerReset>(_onReset);
   }
 
   final TimerRepository _timerRepository;
   static const int _duration = 60;
-  final AudioPlayer _audioPlayer = AudioPlayer();
+  final AudioPlayer _audioPlayer;
 
   StreamSubscription<int>? _tickerSubscription;
 
@@ -33,18 +35,19 @@ class TimerBloc extends Bloc<TimerEvent, TimerState> {
   }
 
   void _onStarted(TimerStarted event, Emitter<TimerState> emit) {
-    // Si estamos reanudando, mantenemos la duración inicial original.
-    // Si es un nuevo inicio, la duración del evento es la nueva duración inicial.
-    final initialDuration = state is TimerRunPause
-        ? state.initialDuration
-        : event.duration;
-    // Al iniciar desde el estado inicial, las vueltas se reinician. Si se reanuda, se conservan.
-    final laps = state is TimerInitial ? <int>[] : state.laps;
-    emit(TimerTicking(event.duration, initialDuration, laps));
-    _tickerSubscription?.cancel(); // Cancel any existing subscription
-    _tickerSubscription = _timerRepository
-        .ticker(ticks: event.duration)
-        .listen((duration) => add(TimerTicked(duration: duration)));
+    if (state is TimerRunPause) {
+      // Al reanudar, simplemente continuamos la suscripción. El estado ya está en pausa.
+      _tickerSubscription?.resume();
+    } else {
+      // Si se inicia desde el estado inicial, usamos la duración del evento.
+      // Si no, usamos la duración por defecto.
+      final duration = event.duration ?? _duration;
+      emit(TimerTicking(duration, duration, const []));
+      _tickerSubscription?.cancel();
+      _tickerSubscription = _timerRepository
+          .ticker(ticks: duration)
+          .listen((duration) => add(TimerTicked(duration: duration)));
+    }
   }
 
   void _onTicked(TimerTicked event, Emitter<TimerState> emit) {
@@ -61,13 +64,6 @@ class TimerBloc extends Bloc<TimerEvent, TimerState> {
     if (state is TimerTicking) {
       _tickerSubscription?.pause();
       emit(TimerRunPause(state.duration, state.initialDuration, state.laps));
-    }
-  }
-
-  void _onLapRecorded(TimerLapRecorded event, Emitter<TimerState> emit) {
-    if (state is TimerTicking) {
-      final newLaps = List<int>.from(state.laps)..add(state.duration);
-      emit(TimerTicking(state.duration, state.initialDuration, newLaps));
     }
   }
 

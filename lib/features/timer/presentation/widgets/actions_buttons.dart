@@ -8,55 +8,37 @@ class ActionsButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<TimerBloc, TimerState>(
-      buildWhen: (prev, state) => prev.runtimeType != state.runtimeType,
-      builder: (context, state) {
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            ...switch (state) {
-              TimerInitial() => [
-                FloatingActionButton(
-                  child: const Icon(Icons.play_arrow),
-                  onPressed: () => _showDurationDialog(context),
-                ),
-              ],
-              TimerRunPause() => [
-                FloatingActionButton(
-                  child: const Icon(Icons.play_arrow),
-                  onPressed: () => context.read<TimerBloc>().add(
-                    TimerStarted(duration: state.duration),
-                  ),
-                ),
-              ],
-              TimerTicking() => [
-                FloatingActionButton(
-                  child: const Icon(Icons.pause),
-                  onPressed: () =>
-                      context.read<TimerBloc>().add(const TimerPause()),
-                ),
-                FloatingActionButton(
-                  child: const Icon(Icons.flag),
-                  onPressed: () =>
-                      context.read<TimerBloc>().add(const TimerLapRecorded()),
-                ),
-                FloatingActionButton(
-                  child: const Icon(Icons.replay),
-                  onPressed: () =>
-                      context.read<TimerBloc>().add(const TimerReset()),
-                ),
-              ],
-              TimerFinished() => [
-                FloatingActionButton(
-                  child: const Icon(Icons.replay),
-                  onPressed: () =>
-                      context.read<TimerBloc>().add(const TimerReset()),
-                ),
-              ],
-            },
-          ],
-        );
-      },
+    // Usamos context.select para reconstruir el widget solo cuando cambia el tipo de estado.
+    final state = context.select((TimerBloc bloc) => bloc.state);
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [
+        // El `switch` expression devuelve el botón de acción principal según el estado.
+        switch (state) {
+          TimerInitial() => FloatingActionButton(
+            child: const Icon(Icons.play_arrow),
+            onPressed: () => _showDurationDialog(context),
+          ),
+          TimerRunPause() => FloatingActionButton(
+            child: const Icon(Icons.play_arrow),
+            onPressed: () =>
+                context.read<TimerBloc>().add(const TimerStarted()),
+          ),
+          TimerTicking() => FloatingActionButton(
+            child: const Icon(Icons.pause),
+            onPressed: () => context.read<TimerBloc>().add(const TimerPause()),
+          ),
+          // En el estado final, no hay un botón de acción principal, solo el de reinicio.
+          TimerFinished() => const SizedBox.shrink(),
+        },
+        // El botón de reinicio se muestra de forma condicional en todos los estados excepto el inicial.
+        if (state is! TimerInitial)
+          FloatingActionButton(
+            child: const Icon(Icons.replay),
+            onPressed: () => context.read<TimerBloc>().add(const TimerReset()),
+          ),
+      ],
     );
   }
 

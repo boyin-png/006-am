@@ -1,15 +1,32 @@
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:timer/core/app/timer_app.dart';
-import 'package:timer/features/timer/data/repositories/timer_repository_impl.dart';
-import 'package:timer/features/timer/domain/entities/ticker.dart';
-import 'package:timer/features/timer/domain/repositories/timer_repository.dart';
+import 'package:timer/features/timer/application/timer_bloc.dart';
+import 'package:timer/features/timer/data/repositories/ticker_repository_impl.dart';
+import 'package:timer/features/timer/presentation/screens/timer_screen.dart';
 
 void main() {
-  runApp(
-    RepositoryProvider<TimerRepository>(
-      create: (context) => TimerRepositoryImpl(const Ticker()),
-      child: const TimerApp(),
-    ),
-  );
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Flutter Timer',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+        visualDensity: VisualDensity.adaptivePlatformDensity,
+      ),
+      home: BlocProvider(
+        create: (context) => TimerBloc(
+          timerRepository: const TickerRepositoryImpl(),
+          audioPlayer: AudioPlayer(),
+        ),
+        child: const TimerScreen(),
+      ),
+    );
+  }
 }
